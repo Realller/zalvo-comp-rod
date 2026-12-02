@@ -201,7 +201,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9
 }
 /* Unlock strip: board + strip share one row; --k is the width ratio (1280/1080) when the strip is on. */
 .board-row{--k:1;display:flex;align-items:stretch;flex:none;max-width:100%;width:min(100cqw,calc(100cqh * 36 / 35 * var(--k)))}
-.board-row.has-unlock{--k:1.185185}
+.board-row.has-unlock{--k:1.222222}
 .board-row .artboard-wrap{flex:none;width:calc(100% / var(--k));max-width:none}
 .unlock-wrap{flex:1;min-width:0;position:relative}
 .unlock-wrap[hidden]{display:none}

@@ -291,7 +291,7 @@ function applyAutoDifficulty(){
 }
 
 // ---- Unlock strip (Set 19 quests): separate panel right of the board, toggle remembered in localStorage (survives clear / reload) ----
-const UNLOCK_W=200,UNLOCK_KEY='zalvo-unlock-strip';
+const UNLOCK_W=240,UNLOCK_KEY='zalvo-unlock-strip';
 const unlockCanvas=$('#unlock-strip'),unlockCtx=unlockCanvas.getContext('2d');unlockCtx.scale(2,2);
 function unlockEnabled(){try{return localStorage.getItem(UNLOCK_KEY)!=='0'}catch(e){return true}}
 function wrapLines(text,max,maxLines){
@@ -314,22 +314,27 @@ function drawUnlockStrip(){
   try{
     ctx.clearRect(0,0,UNLOCK_W,1050);ctx.fillStyle='#14171e';ctx.fillRect(0,0,UNLOCK_W,1050);
     ctx.fillStyle='#292e39';ctx.fillRect(0,0,2,1050);
-    fitText('ปลดล็อค',16,64,UNLOCK_W-32,30,'#f4f5f8','left',800);fitText('SET 19 · ตัวที่ต้องทำเควส',16,88,UNLOCK_W-32,12,'#929aaa','left',500);
+    fitText('ปลดล็อค',16,62,UNLOCK_W-32,34,'#f4f5f8','left',800);fitText('SET 19 · ตัวที่ต้องทำเควส',16,89,UNLOCK_W-32,15,'#a7aebd','left',500);
     ctx.fillStyle='#292e39';ctx.fillRect(0,104,UNLOCK_W,1);
     const seen=new Set(),list=[];for(const u of state.board){if(u&&window.UNLOCKS[u.id]&&!seen.has(u.id)){seen.add(u.id);list.push(u)}}
     list.sort((p,q)=>champMap[q.id].cost-champMap[p.id].cost);
-    if(!list.length){fitText('ยังไม่มีตัวที่ต้องปลดล็อค',16,140,UNLOCK_W-32,14,'#929aaa','left',500)}
-    const top=120,gap=12,avail=1050-top-16,ch=Math.min(190,(avail+gap)/Math.max(list.length,1)-gap),pad=14,w=UNLOCK_W-pad*2,textH=Math.min(58,ch*.42),artH=ch-textH-27;
-    list.forEach((u,i)=>{const c=champMap[u.id],[name,cond]=window.UNLOCKS[u.id],t=CARD_THEME[c.cost]||CARD_THEME[7],y=top+i*(ch+gap);
+    if(!list.length){fitText('ยังไม่มีตัวที่ต้องปลดล็อค',16,142,UNLOCK_W-32,16,'#a7aebd','left',500)}
+    const top=118,gap=10,avail=1050-top-14,ch=Math.min(212,(avail+gap)/Math.max(list.length,1)-gap),pad=12,w=UNLOCK_W-pad*2,plateH=30,compact=ch<130;
+    // Largest condition font at which every card still keeps a strip of artwork; shrinks only when the board has many unlock units.
+    let size=16,lh,wrapped,textH;
+    for(;;size--){lh=size+4;ctx.font=`600 ${size}px "Noto Sans Thai", sans-serif`;wrapped=list.map(u=>wrapLines(window.UNLOCKS[u.id][1],w-14,6));textH=Math.max(2,...wrapped.map(l=>l.length))*lh+10;if(ch-plateH-textH>=(compact?0:36)||size<=12)break}
+    list.forEach((u,i)=>{const c=champMap[u.id],name=window.UNLOCKS[u.id][0],t=CARD_THEME[c.cost]||CARD_THEME[7],y=top+i*(ch+gap),artH=compact?0:Math.max(0,ch-textH-plateH),face=compact?plateH:0;
       ctx.fillStyle='#0005';ctx.fillRect(pad+3,y+4,w,ch);
       ctx.fillStyle='#0b1119';ctx.fillRect(pad,y,w,ch);
-      ctx.save();ctx.beginPath();ctx.rect(pad,y,w,artH);ctx.clip();const p=c.image||c.icon;if(!image(p))loadImage(p).catch(()=>{});cover(image(p),pad,y,w,artH);ctx.restore();
-      const plate=ctx.createLinearGradient(0,y+artH,0,y+artH+27);plate.addColorStop(0,t.top);plate.addColorStop(1,t.bottom);ctx.fillStyle=plate;ctx.fillRect(pad,y+artH,w,27);
+      if(artH>0){ctx.save();ctx.beginPath();ctx.rect(pad,y,w,artH);ctx.clip();const p=c.image||c.icon;if(!image(p))loadImage(p).catch(()=>{});cover(image(p),pad,y,w,artH);ctx.restore()}
+      const plate=ctx.createLinearGradient(0,y+artH,0,y+artH+plateH);plate.addColorStop(0,t.top);plate.addColorStop(1,t.bottom);ctx.fillStyle=plate;ctx.fillRect(pad,y+artH,w,plateH);
       ctx.fillStyle=t.border+'99';ctx.fillRect(pad,y+artH,w,1);
-      fitText(name,pad+7,y+artH+19,w-50,14,'#ddcfab','left',700);
-      ctx.fillStyle='#e6d8b2';ctx.beginPath();ctx.ellipse(pad+w-26,y+artH+14,4,5,.4,0,Math.PI*2);ctx.fill();fitText(String(c.cost),pad+w-8,y+artH+19,16,13,'#e6d8b2','right',700);
-      ctx.font='500 11px "Noto Sans Thai", sans-serif';ctx.fillStyle='#c9d0dc';ctx.textAlign='left';
-      const lines=wrapLines(cond,w-14,Math.max(2,Math.floor((textH-6)/13)));lines.forEach((l,k)=>ctx.fillText(l,pad+7,y+artH+27+14+k*13));
+      if(face){const q=c.icon||c.image;if(!image(q))loadImage(q).catch(()=>{});cover(image(q),pad,y,face,face)}
+      fitText(name,pad+face+8,y+artH+22,w-52-face,18,'#f0e0b8','left',700);
+      ctx.fillStyle='#e6d8b2';ctx.beginPath();ctx.ellipse(pad+w-29,y+artH+16,4.5,5.5,.4,0,Math.PI*2);ctx.fill();fitText(String(c.cost),pad+w-9,y+artH+22,18,17,'#e6d8b2','right',700);
+      ctx.font=`600 ${size}px "Noto Sans Thai", sans-serif`;ctx.fillStyle='#eef1f7';ctx.textAlign='left';
+      const room=Math.max(1,Math.floor((ch-artH-plateH-6)/lh));
+      wrapLines(window.UNLOCKS[u.id][1],w-14,room).forEach((l,k)=>ctx.fillText(l,pad+8,y+artH+plateH+size+5+k*lh));
       ctx.strokeStyle=t.border;ctx.lineWidth=1;ctx.strokeRect(pad+.5,y+.5,w-1,ch-1)});
   }finally{ctx=main}
 }
