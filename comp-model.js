@@ -46,6 +46,32 @@
     levels.forEach((n,i)=>{if(count>=n)index=i});
     if(index<0)return 0;return (trait.tiers||[])[index]||Math.min(index+1,3);
   }
-  root.CompModel={DIFFICULTY,parseTitle,traitTier,replaceUnit,countTraits,firstEmptySlot,moveUnit,BOARD_LAYOUT,boardCellPosition,boardCellAt};
+  // Trait summons that occupy a board hex. 'need' is the trait count that brings each one out.
+  // Rock 3 = Infernal Idol. Beach Pop 3 = first instrument, 5 = second instrument (each game rolls one of three per group).
+  const SUMMONS={
+    idol:{trait:'DA_DemonVision19',need:3,types:['infernalidol'],cells:[3,2,4,1,5,0,6]},
+    inst1:{trait:'DA_OceanSong19',need:3,types:['bongos','maracas','rainstick'],cells:[24,23,25,22,26,21,27]},
+    inst2:{trait:'DA_OceanSong19',need:5,types:['panflute','steeldrum','ukelele'],cells:[25,23,26,22,24,27,21]}
+  };
+  // Returns the summons that should be on the board for these trait counts, keeping each one's hex when it is still free.
+  function reconcileSummons(board,summons,counts){
+    const have=Object.fromEntries((counts||[]).map(t=>[t.id,t.count])),next={},used=new Set();
+    const active=Object.keys(SUMMONS).filter(k=>(have[SUMMONS[k].trait]||0)>=SUMMONS[k].need);
+    const free=i=>Number.isInteger(i)&&i>=0&&i<board.length&&!board[i]&&!used.has(i);
+    for(const k of active){const i=summons?.[k];if(free(i)){next[k]=i;used.add(i)}}
+    for(const k of active){if(k in next)continue;const i=[...SUMMONS[k].cells,...board.keys()].find(free);if(i!==undefined){next[k]=i;used.add(i)}}
+    return next;
+  }
+  // Move whatever is on 'from' (unit or summon) to 'to'; the occupant of 'to' takes the old hex.
+  function moveOnBoard(board,summons,from,to){
+    const next=board.slice(),s={...summons};
+    if(from===to||from<0||to<0||from>=board.length||to>=board.length)return {board:next,summons:s};
+    const keyAt=i=>Object.keys(s).find(k=>s[k]===i),a=keyAt(from),b=keyAt(to);
+    if(!a&&!next[from])return {board:next,summons:s};
+    [next[from],next[to]]=[next[to],next[from]];
+    if(a)s[a]=to;if(b)s[b]=from;
+    return {board:next,summons:s};
+  }
+  root.CompModel={SUMMONS,reconcileSummons,moveOnBoard,DIFFICULTY,parseTitle,traitTier,replaceUnit,countTraits,firstEmptySlot,moveUnit,BOARD_LAYOUT,boardCellPosition,boardCellAt};
   if(typeof module==='object')module.exports=root.CompModel;
 })(typeof window==='object'?window:globalThis);
