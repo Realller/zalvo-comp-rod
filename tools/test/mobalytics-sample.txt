@@ -1,0 +1,138 @@
+Unlocks
+Some intro text about unlocks.
+Champion
+Cost
+Unlock Condition
+Unlock Level
+Kobuko
+1
+2-star Ziggs with 1 item
+-
+Ashe
+2
+A Beach Pop Champion with 2 items.
+-
+Lulu
+2
+Have your Hyperpop Champions cast 10 times with the trait active.
+-
+Samira
+2
+2 items on a Classical, Renegade, or Trickshot Champion.
+-
+Seraphine
+2
+Reroll 4 times before Stage 2 Carousel.
+-
+Tristana
+2
+Get 5 kills with Hyperpop Active
+-
+Evelynn
+3
+3 unique K/DA or Renegade Champions.
+-
+Tibbers
+3
+2-star Annie with 1 item
+-
+Alistar
+4
+A Chain Vest equipped to a Caster or Marksman.
+7
+Alune
+4
+4 unique Heartsteel or Prodigy Champions.
+7
+Jinx
+4
+3 items on an Ionic Spark or Hitmaker Champion.
+7
+Kayle
+4
+4 unique Pentakill or Swiftstriker Champions.
+7
+Thresh
+4
+Have enemies spend 275 seconds Captivated by Classical.
+-
+Vayne
+4
+5 unique star levels of Rock or Trickshot
+7
+Wukong
+4
+Allies deal 25000 damage while fielding Xayah.
+-
+Yasuo
+4
+7 unique star levels of True Damage or Slayer Champions.
+7
+Zac
+4
+5 unique Beach Pop or Juggernaut Champions.
+7
+Akali (K/DA)
+5
+12 unique star levels of K/DA without True Damage Akali unlocked.
+-
+Akali (True Damage)
+5
+Earn 320 True Damage Bling without K/DA Akali unlocked.
+-
+Aphelios
+5
+2-star Alune or Yone.
+-
+Gwen
+5
+Ionic Spark fans cheer 250 times.
+-
+Janna
+5
+Earn 25 interest while fielding Xayah.
+-
+Lee Sin
+5
+Deal 40 player damage while fielding Xayah.
+-
+Mordekaiser
+5
+9 unique star levels of Pentakill
+-
+Pyke
+5
+Have 85 or more Gold at the end of combat.
+7
+Taliyah
+5
+A Champion of each cost starts in a Beach Pop hex.
+-
+Teemo
+5
+Collect 900 Hyperpop Hype.
+-
+Vladimir
+5
+Only 1 Champion in the two front rows of the battlefield.
+8
+Baron Nashor
+7
+Collect all 5 members of Baron's ensemble. Deal 60000 damage with your strongest Malzahar.
+-
+Rakan
+7
+Win 4 combats in a row at Level 8+. Lose 3 combats in a row at Level 8+.
+-
+Smeech
+7
+Have 9 or more non-unique traits active.
+9
+Sona
+7
+Collab Champions are inspired 20 times.
+10
+Sona (Heartsteel)
+7
+Collab Champions are inspired 20 times.
+10
