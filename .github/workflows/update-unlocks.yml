@@ -3,8 +3,8 @@ name: Update unlocks
 # Daily check of https://mobalytics.gg/tft/unlocks. Commits only when the list actually changed
 # (see tools/update-unlocks.mjs for the rules). Run it by hand from the Actions tab at any time.
 on:
-  schedule:
-    - cron: '23 1 * * *'   # 01:23 UTC = 08:23 Bangkok
+  # schedule paused: the first run could not load the table (site likely blocks automated access).
+  # To re-enable once a permitted data source is settled:  schedule: [{cron: '23 1 * * *'}]
   workflow_dispatch:
 
 permissions:

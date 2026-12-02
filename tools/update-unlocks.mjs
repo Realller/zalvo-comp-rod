@@ -67,9 +67,14 @@ async function pageText() {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36' });
-    await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.waitForFunction(() => document.body.innerText.includes('Unlock Level'), null, { timeout: 60000 });
+    const page = await browser.newPage();
+    const resp = await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    try {
+      await page.waitForFunction(() => document.body.innerText.includes('Unlock Level'), null, { timeout: 45000 });
+    } catch {
+      const snippet = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 200);
+      throw new Error(`unlock table did not load (HTTP ${resp?.status()}, title "${await page.title()}", text "${snippet}") - the site may be blocking automated access; not working around it`);
+    }
     return await page.evaluate(() => (document.querySelector('main') || document.body).innerText);
   } finally { await browser.close(); }
 }
