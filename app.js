@@ -294,17 +294,31 @@ function applyAutoDifficulty(){
 const UNLOCK_W=240,UNLOCK_KEY='zalvo-unlock-strip';
 const unlockCanvas=$('#unlock-strip'),unlockCtx=unlockCanvas.getContext('2d');unlockCtx.scale(2,2);
 function unlockEnabled(){try{return localStorage.getItem(UNLOCK_KEY)!=='0'}catch(e){return true}}
-function wrapLines(text,max,maxLines){
-  // Break only at spaces (the unlock texts put a space between phrases); a single over-wide phrase is split by character as a last resort.
+// Phrases that must not be broken apart: "(เลเวล 7+)", a number with its unit, and game terms such as "Beach Pop".
+function glueText(text){const G='\u00a0',join=s=>s.replace(/ /g,G);
+  return text.replace(/\([^)]*\)/g,join)
+    .replace(/(True Damage Akali|K\/DA Akali|True Damage Bling|True Damage|Beach Pop|Ionic Spark|Chain Vest|Baron Nashor)/g,join)
+    .replace(/(ถือไอเทม|ต่างกัน|รวม|เลเวล|สเตจ|ทอง|cost) (?=\d)/g,'$1'+G)
+    .replace(/(\d[\d,+–]*) (?=(ดาว|ตัว|ชิ้น|ครั้ง|ทอง|ไฟต์|วินาที))/g,'$1'+G)}
+function greedyLines(text,max){
+  // Break only at ordinary spaces; a glued phrase wider than the card falls back to its own spaces, then to characters.
   const lines=[];let line='';
-  for(const tok of text.split(/(?<= )/)){
-    if(ctx.measureText(line+tok).width<=max){line+=tok;continue}
+  const wide=t=>ctx.measureText(t.trim()).width>max;
+  for(const tok of text.split(/(?<= )/).flatMap(t=>wide(t)?t.split(/(?<=\u00a0)/):[t])){
+    if(ctx.measureText((line+tok).trimEnd()).width<=max){line+=tok;continue}
     if(line.trim()){lines.push(line.trimEnd());line=''}
     const t=tok.trimStart();
-    if(ctx.measureText(t).width<=max){line=t;continue}
+    if(!wide(t)){line=t;continue}
     for(const ch of t){if(ctx.measureText(line+ch).width>max&&line){lines.push(line);line=ch}else line+=ch}
   }
   if(line.trim())lines.push(line.trimEnd());
+  return lines}
+function wrapLines(text,max,maxLines){
+  const glued=glueText(text);let lines=greedyLines(glued,max);
+  // Even out the lines: use the narrowest width that needs no extra line, so no short word is left alone at the end.
+  const longest=Math.max(...glued.split(/[ \u00a0]/).map(w=>ctx.measureText(w).width));
+  for(let w=max-4;w>=longest&&w>max*.55;w-=4){const next=greedyLines(glued,w);if(next.length>lines.length||next.some(l=>/^[^(]*\)/.test(l)))break;
+    if(Math.max(...next.map(l=>ctx.measureText(l).width))<=Math.max(...lines.map(l=>ctx.measureText(l).width)))lines=next}
   if(lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=lines[maxLines-1].replace(/.$/,'…')}
   return lines}
 function drawUnlockStrip(){
