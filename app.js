@@ -263,7 +263,13 @@ function autoTitle(){
   const best=units.slice().sort((p,q)=>power(q)-power(p)||champMap[q.id].cost-champMap[p.id].cost)[0];
   const tiers=CompModel.countTraits(state.board,champMap,traitMap,itemMap).filter(t=>{const b=traitMap[t.id]?.breakpoints||[1];return !(b.length===1&&b[0]===1)&&t.count>=b[0]});
   const top=tiers.slice().sort((p,q)=>q.count-p.count)[0];
-  return champMap[best.id].name+(top?' '+traitMap[top.id].name:'')+(units.some(u=>Number(u.stars)>=3)?' Reroll':'');
+  return champMap[best.id].name+(top?' '+traitMap[top.id].name:'')+titleSuffix(units,best);
+}
+// Title suffix: any 3-star unit = Reroll; otherwise 2+ units of cost 5 or higher = Fast 9; strongest unit of cost 4-5 = Fast 8.
+function titleSuffix(units,best){
+  if(units.some(u=>Number(u.stars)>=3))return ' Reroll';
+  if(units.filter(u=>champMap[u.id].cost>=5).length>=2)return ' Fast 9';
+  const cost=champMap[best.id].cost;return cost===4||cost===5?' Fast 8':'';
 }
 function applyAutoTitle(){if(!state.titleCustom)state.title=autoTitle()}
 function unitPower(u){return (u.items?.length||0)*3+champMap[u.id].cost*2+((Number(u.stars)||1)-1)*4+(u.carry?2:0)}
