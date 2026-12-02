@@ -47,11 +47,11 @@
     if(index<0)return 0;return (trait.tiers||[])[index]||Math.min(index+1,3);
   }
   // Trait summons that occupy a board hex. 'need' is the trait count that brings each one out.
-  // Rock 3 = Infernal Idol. Beach Pop 3 = first instrument, 5 = second instrument (each game rolls one of three per group).
+  // Rock 3 = Infernal Idol. Beach Pop 3 = Drums, 5 = Drums + Maracas.
   const SUMMONS={
     idol:{trait:'DA_DemonVision19',need:3,types:['infernalidol'],cells:[3,2,4,1,5,0,6]},
-    inst1:{trait:'DA_OceanSong19',need:3,types:['bongos','maracas','rainstick'],cells:[24,23,25,22,26,21,27]},
-    inst2:{trait:'DA_OceanSong19',need:5,types:['panflute','steeldrum','ukelele'],cells:[25,23,26,22,24,27,21]}
+    inst1:{trait:'DA_OceanSong19',need:3,types:['drums'],cells:[24,23,25,22,26,21,27]},
+    inst2:{trait:'DA_OceanSong19',need:5,types:['maracas'],cells:[25,23,26,22,24,27,21]}
   };
   // Returns the summons that should be on the board for these trait counts, keeping each one's hex when it is still free.
   function reconcileSummons(board,summons,counts){

@@ -166,7 +166,7 @@ function moveDrag(e){
 function cancelDrag(){const d=drag;drag=null;dragPreview.hidden=true;document.body.classList.remove('dragging-unit');if(d?.target.hasPointerCapture(d.pointerId))d.target.releasePointerCapture(d.pointerId);render()}
 function endDrag(e){
   if(!drag||e.pointerId!==drag.pointerId)return;const d=drag,to=hit(e);cancelDrag();
-  if(d.source==='summon'){if(!d.moved){if(to===d.i)cycleSummon(d.key)}else if(to>=0&&to!==d.i)moveBoard(d.i,to);return}
+  if(d.source==='summon'){if(!d.moved){if(to===d.i)summonHint(d.key)}else if(to>=0&&to!==d.i)moveBoard(d.i,to);return}
   if(!d.moved)return;
   const p=point(e),hs=holderSlotAt(p);
   if(d.source==='library'){suppressLibraryClick=true;setTimeout(()=>suppressLibraryClick=false,0);if(hs>=0){setHolder(hs,d.id);return}if(to>=0)addChamp(d.id,to);return}
@@ -336,8 +336,8 @@ function setupLockFilter(){const box=$('#cost-filters');if($('#lock-filter'))ret
 function updateLockFilter(){const b=$('#lock-filter');if(!b)return;b.hidden=false;b.classList.toggle('active',lockFilter);b.setAttribute('aria-pressed',String(lockFilter))}
 
 // ---- Trait summons (Rock: Infernal Idol, Beach Pop: instruments). They follow the trait count and hold a board hex. ----
-var SUMMON_INFO={infernalidol:{name:'Infernal Idol',color:'#e0596a'},bongos:{name:'Bongos'},maracas:{name:'Maracas'},rainstick:{name:'Rainstick'},panflute:{name:'Pan Flute'},steeldrum:{name:'Steel Drums'},ukelele:{name:'Ukulele'}};
-for(const[type,s]of Object.entries(SUMMON_INFO)){s.type=type;s.image=`assets/tft-summon/${type}.webp`;s.color||='#4fd0c8'}
+var SUMMON_INFO={infernalidol:{name:'Infernal Idol',color:'#e0596a'},drums:{name:'Drums'},maracas:{name:'Maracas'}};
+for(const[type,s]of Object.entries(SUMMON_INFO)){s.type=type;s.image=`assets/tft-summon/${type}.webp?v=2`;s.color||='#4fd0c8'}
 function summonType(k){return state.summonTypes?.[k]||CompModel.SUMMONS[k].types[0]}
 function summonInfo(k){return SUMMON_INFO[summonType(k)]}
 function summonAt(i){return Object.keys(state?.summons||{}).find(k=>state.summons[k]===i)||null}
@@ -347,15 +347,12 @@ function syncSummons(){
   state.summons=CompModel.reconcileSummons(state.board,state.summons,CompModel.countTraits(state.board,champMap,traitMap,itemMap));
   const added=Object.keys(state.summons).filter(k=>!before.includes(k));
   // Announced after the caller's own toast so it is not immediately overwritten.
-  if(added.length&&summonsReady)setTimeout(()=>toast(`ได้ ${added.map(k=>summonInfo(k).name).join(' + ')} ลงบอร์ด`+(added.some(k=>k!=='idol')?' · คลิกเครื่องดนตรีเพื่อเปลี่ยนชนิด':'')),0);
+  if(added.length&&summonsReady)setTimeout(()=>toast(`ได้ ${added.map(k=>summonInfo(k).name).join(' + ')} ลงบอร์ด`),0);
   summonsReady=true;
 }
 var summonsReady;
 function moveBoard(from,to){change(()=>{const r=CompModel.moveOnBoard(state.board,state.summons,from,to);state.board=r.board;state.summons=r.summons;selected=state.board[to]?to:-1})}
-function cycleSummon(k){const types=CompModel.SUMMONS[k].types;if(types.length<2){toast('Infernal Idol แข็งแกร่งขึ้นตามดาวรวมของตัว Rock · ลากเพื่อย้ายช่อง');return}
-  change(()=>{state.summonTypes[k]=types[(types.indexOf(summonType(k))+1)%types.length]});toast(`เครื่องดนตรี: ${summonInfo(k).name}`)}
-function drawSummon(k,i){const s=summonInfo(k),{x,y}=cellPos(i),img=image(s.image);ctx.save();hexPath(x,y);ctx.clip();
-  if(k==='idol')cover(img,x-50,y-53,100,106);
-  else{ctx.fillStyle='#16353a';ctx.fillRect(x-50,y-53,100,106);if(img?.complete&&img.naturalWidth){const f=Math.min(86/img.naturalWidth,70/img.naturalHeight),w=img.naturalWidth*f,h=img.naturalHeight*f;ctx.drawImage(img,x-w/2,y-8-h/2,w,h)}}
+function summonHint(k){toast(k==='idol'?'Infernal Idol แข็งแกร่งขึ้นตามดาวรวมของตัว Rock · ลากเพื่อย้ายช่อง':`${summonInfo(k).name} บัฟตัวที่อยู่ช่องติดกัน · ลากเพื่อย้ายช่อง`)}
+function drawSummon(k,i){const s=summonInfo(k),{x,y}=cellPos(i),img=image(s.image);ctx.save();hexPath(x,y);ctx.clip();cover(img,x-50,y-53,100,106);
   const g=ctx.createLinearGradient(0,y,0,y+55);g.addColorStop(0,'#0000');g.addColorStop(1,'#000e');ctx.fillStyle=g;ctx.fillRect(x-50,y,100,55);ctx.restore();
   hexPath(x,y);ctx.strokeStyle=s.color;ctx.lineWidth=3;ctx.stroke();fitText(s.name,x,y+27,82,14,'#fff','center')}
