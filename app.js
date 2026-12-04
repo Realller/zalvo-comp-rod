@@ -131,6 +131,7 @@ function renderItemSlots(){
 
 function renderDesign(){
   $('#title-hit').setAttribute('aria-label','เปลี่ยนชื่อคอมพ์: '+state.title);
+  renderTitleAuto();
   $$('[data-difficulty]').forEach(b=>{const active=b.dataset.difficulty===state.difficulty;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
   renderItemSlots();
 }
@@ -150,6 +151,9 @@ for(const mode of ['unit','alternative'])$('#'+mode+'-search').oninput=renderIte
 $$('[data-difficulty]').forEach(b=>b.onclick=()=>{change(()=>{if(state.difficultyCustom&&state.difficulty===b.dataset.difficulty)state.difficultyCustom=false;else{state.difficulty=b.dataset.difficulty;state.difficultyCustom=true}});renderDesign()});
 function editTitle(){const input=$('#title-input');input.value=state.title;input.hidden=false;$('#title-hit').hidden=true;input.focus();input.select()}
 function closeTitle(commit){const input=$('#title-input');if(input.hidden)return;const title=input.value.trim()||'ZALVO COMP';input.hidden=true;$('#title-hit').hidden=false;if(commit&&title!==state.title){change(()=>{state.title=title;state.titleCustom=title!=='ZALVO COMP'});renderDesign()}}
+// Switch between the automatic comp name and a name kept as typed; turning it back on renames at once (undo restores the typed name).
+function renderTitleAuto(){const on=!state.titleCustom,b=$('#title-auto');b.setAttribute('aria-pressed',String(on));b.title=on?'ชื่อคอมพ์เปลี่ยนตามบอร์ด · กดเพื่อล็อคชื่อปัจจุบัน':'ชื่อคอมพ์ถูกล็อคไว้ · กดเพื่อกลับเป็นชื่ออัตโนมัติ'}
+$('#title-auto').onclick=()=>{const auto=!!state.titleCustom;change(()=>{state.titleCustom=!auto});toast(auto?'กลับเป็นชื่ออัตโนมัติแล้ว':'ล็อคชื่อปัจจุบันไว้แล้ว')};
 $('#title-hit').onclick=editTitle;$('#title-input').onblur=()=>closeTitle(true);$('#title-input').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();closeTitle(true)}if(e.key==='Escape'){e.preventDefault();closeTitle(false)}};
 let suppressLibraryClick=false;
 const dragPreview=document.createElement('div');dragPreview.id='unit-drag-preview';dragPreview.className='unit-drag-preview';dragPreview.hidden=true;dragPreview.setAttribute('aria-hidden','true');document.body.append(dragPreview);

@@ -206,7 +206,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9
 .unlock-wrap{flex:1;min-width:0;position:relative}
 .unlock-wrap[hidden]{display:none}
 .unlock-wrap canvas{display:block;width:100%;height:100%}
-#unlock-toggle[aria-pressed="true"]{border-color:var(--lime);color:var(--lime)}
+#title-auto[aria-pressed="true"],#unlock-toggle[aria-pressed="true"]{border-color:var(--lime);color:var(--lime)}
 .champ-lock{position:absolute;top:4px;right:4px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#0b1119cc;color:#f1d7a1;border:1px solid #f1d7a199;z-index:2;pointer-events:none}
 /* Search + cost filters stay pinned while the champion list scrolls */
 .champ-tools{position:sticky;top:0;z-index:6;background:var(--panel);padding:4px 0 1px;margin-bottom:6px;box-shadow:0 8px 8px -8px #000a}
