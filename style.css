@@ -216,3 +216,16 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9
 #save-json,#load-json{display:none!important}
 #champions-panel{padding-top:0}
 .champ-tools{padding-top:16px;margin-top:0}
+
+/* Team Code drop-down: floats over the preview so nothing below it moves. */
+.workspace-heading{position:relative}
+.team-code-panel{position:absolute;top:calc(100% + 6px);right:0;z-index:20;width:min(430px,100%);padding:10px;background:#0e1117;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px #0009}
+.team-code-panel[hidden]{display:none}
+.team-code-panel form{display:flex;gap:6px}
+.team-code-panel input{flex:1;min-width:0;padding:7px 9px;background:#14171e;color:#f4f5f8;border:1px solid var(--line);border-radius:6px}
+.team-code-panel p{margin:7px 0 0;font-size:12px;color:var(--muted)}
+@media(max-width:760px){
+  .workspace-heading{flex-wrap:wrap}
+  .view-actions{flex-wrap:wrap;flex-basis:100%}
+  .view-actions button{white-space:nowrap}
+}

@@ -72,6 +72,27 @@
     if(a)s[a]=to;if(b)s[b]=from;
     return {board:next,summons:s};
   }
-  root.CompModel={SUMMONS,reconcileSummons,moveOnBoard,DIFFICULTY,parseTitle,traitTier,replaceUnit,countTraits,firstEmptySlot,moveUnit,BOARD_LAYOUT,boardCellPosition,boardCellAt};
+  // TFT team planner code: "02" + ten 3-digit hex champion codes (000 = empty slot) + set name.
+  // Returns null when the text holds no code. The code carries champions only: no hexes, stars or items.
+  function parseTeamCode(text,champions){
+    const m=String(text||'').match(/02((?:[0-9a-f]{3}){10})TFTSet(\d+(?:_\d+)?)/i);
+    if(!m)return null;
+    if(m[2]!=='19')return {set:m[2],ids:[],unknown:0};
+    const byCode=new Map(champions.filter(c=>c.code).map(c=>[c.code,c.id])),ids=[];let unknown=0;
+    for(const code of m[1].toLowerCase().match(/.{3}/g)){if(code==='000')continue;const id=byCode.get(code);if(id)ids.push(id);else unknown++}
+    return {set:m[2],ids,unknown};
+  }
+  // Starting hexes by role (champion.line): tanks across the front row, fighters behind or beside them, backline from the corners in.
+  const TEAM_CELLS={1:[3,2,4,1,5,0,6,10,9,11],2:[1,5,0,6,2,4,10,9,11,8],3:[21,27,22,26,23,25,24,14,20,15]};
+  function placeTeam(ids,champions){
+    const board=Array(28).fill(null),byId=new Map(champions.map(c=>[c.id,c]));
+    const line=id=>byId.get(id)?.line||2;
+    for(const id of ids.slice().sort((p,q)=>line(p)-line(q)||byId.get(q).cost-byId.get(p).cost)){
+      const i=[...TEAM_CELLS[line(id)],...board.keys()].find(k=>!board[k]);
+      if(i!==undefined)board[i]=replaceUnit(null,id);
+    }
+    return board;
+  }
+  root.CompModel={parseTeamCode,placeTeam,SUMMONS,reconcileSummons,moveOnBoard,DIFFICULTY,parseTitle,traitTier,replaceUnit,countTraits,firstEmptySlot,moveUnit,BOARD_LAYOUT,boardCellPosition,boardCellAt};
   if(typeof module==='object')module.exports=root.CompModel;
 })(typeof window==='object'?window:globalThis);
